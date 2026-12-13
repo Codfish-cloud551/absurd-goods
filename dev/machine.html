@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ABSURD GOODS® — DISPENSARY UNIT AG-001 / dev</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #e8e6df; overflow: hidden; }
+      #stage { display: block; width: 100vw; height: 100vh; }
+      #diag {
+        position: fixed; left: 0; bottom: 0; margin: 0; padding: 12px 16px;
+        font: 500 11px/1.55 ui-monospace, 'SF Mono', Menlo, monospace;
+        letter-spacing: 0.06em; text-transform: uppercase; color: #101010;
+        background: rgb(232 230 223 / 82%); border-top: 1px solid #101010;
+        white-space: pre; pointer-events: none; max-width: 100vw; overflow: hidden;
+      }
+      #views {
+        position: fixed; right: 16px; top: 16px; display: flex; gap: 8px;
+      }
+      #views button {
+        font: 500 10px/1 ui-monospace, monospace; letter-spacing: 0.16em;
+        text-transform: uppercase; padding: 10px 14px; border: 1px solid #101010;
+        background: transparent; color: #101010; cursor: pointer; border-radius: 0;
+      }
+      #views button[aria-pressed='true'] { background: #101010; color: #e8e6df; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <div id="views">
+      <button data-view="overview" aria-pressed="true">01 / overview</button>
+      <button data-view="vitrine">02 / vitrine</button>
+      <button data-view="fascia">03 / fascia</button>
+      <button data-view="lcd">04 / lcd</button>
+      <button data-view="chute">05 / chute</button>
+      <button data-view="side">06 / side</button>
+    </div>
+    <pre id="diag">building…</pre>
+    <script type="module" src="/dev/machine-dev.ts"></script>
+  </body>
+</html>

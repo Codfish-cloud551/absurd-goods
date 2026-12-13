@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ABSURD GOODS® — STAGE / DEV</title>
+    <link rel="stylesheet" href="../src/styles/tokens.css" />
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bone); overflow: hidden; }
+      body { font-family: var(--font-mono); color: var(--carbon); }
+      #stage {
+        position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+        touch-action: none; cursor: grab;
+      }
+      #stage:active { cursor: grabbing; }
+
+      .rail {
+        position: fixed; top: 0; left: 0; bottom: 0; width: 196px;
+        padding: 14px 14px 18px; overflow-y: auto;
+        background: color-mix(in srgb, var(--bone) 88%, transparent);
+        border-right: 1px solid color-mix(in srgb, var(--carbon) 18%, transparent);
+        backdrop-filter: blur(2px);
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .brand {
+        font-size: 0.5625rem; letter-spacing: 0.16em; text-transform: uppercase;
+        border-bottom: 1px solid color-mix(in srgb, var(--carbon) 30%, transparent);
+        padding-bottom: 6px; margin-bottom: 4px; display: flex; justify-content: space-between;
+      }
+      .group { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+      .label {
+        font-size: 0.5625rem; letter-spacing: 0.16em; text-transform: uppercase;
+        color: var(--carbon-40); margin-top: 4px;
+      }
+      button {
+        font: 500 0.6875rem/1 var(--font-mono);
+        letter-spacing: 0.04em; text-align: left;
+        padding: 7px 8px; min-height: 26px;
+        background: transparent; color: var(--carbon);
+        border: 1px solid color-mix(in srgb, var(--carbon) 26%, transparent);
+        cursor: pointer; border-radius: 0;
+        display: flex; justify-content: space-between; gap: 8px;
+      }
+      button:hover { background: var(--carbon); color: var(--bone); }
+      button:active { background: var(--blue); border-color: var(--blue); color: var(--bone); }
+      button kbd { font-size: 0.5625rem; opacity: 0.55; letter-spacing: 0.1em; }
+      button.on { background: var(--acid); border-color: var(--carbon); }
+
+      .readout {
+        position: fixed; right: 0; bottom: 0; width: 262px; padding: 12px 14px;
+        background: color-mix(in srgb, var(--bone) 92%, transparent);
+        border-left: 1px solid color-mix(in srgb, var(--carbon) 18%, transparent);
+        border-top: 1px solid color-mix(in srgb, var(--carbon) 18%, transparent);
+        font-size: 0.5625rem; line-height: 1.55; letter-spacing: 0.02em;
+        white-space: pre; text-transform: uppercase;
+      }
+      .readout b { font-weight: 600; }
+      .swatches { display: flex; gap: 4px; margin-top: 6px; }
+      .swatch {
+        width: 22px; height: 22px; border: 1px solid color-mix(in srgb, var(--carbon) 26%, transparent);
+        cursor: pointer; padding: 0; min-height: 22px;
+      }
+      #alerts {
+        position: fixed; left: 196px; right: 262px; top: 0; max-height: 40vh; overflow: auto;
+        font-size: 0.5625rem; line-height: 1.5; background: var(--carbon); color: var(--acid);
+        padding: 0; transition: padding 120ms linear; white-space: pre-wrap;
+      }
+      #alerts:not(:empty) { padding: 8px 12px; }
+      #alerts:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+
+    <div class="rail">
+      <div class="brand"><span>STAGE / DEV</span><span id="env-tag">WARM</span></div>
+
+      <div class="group">
+        <span class="label">Views</span>
+        <button data-view="intro">INTRO <kbd>1</kbd></button>
+        <button data-view="overview">OVERVIEW <kbd>2</kbd></button>
+        <button data-view="read">READ <kbd>3</kbd></button>
+        <button data-view="pay">PAY <kbd>4</kbd></button>
+      </div>
+
+      <div class="group">
+        <span class="label">Object framing</span>
+        <button id="focus-chrome">FOCUS CHROME <kbd>5</kbd></button>
+        <button id="focus-glass">FOCUS GLASS <kbd>6</kbd></button>
+        <button id="campaign-paper">CAMPAIGN PAPER <kbd>7</kbd></button>
+        <button id="campaign-cylinder">CAMPAIGN CYL <kbd>8</kbd></button>
+      </div>
+
+      <div class="group">
+        <span class="label">Studio</span>
+        <button id="env-warm" class="on">ENV WARM <kbd>W</kbd></button>
+        <button id="env-cool">ENV COOL <kbd>E</kbd></button>
+        <button id="orbit-toggle" class="on">ORBIT ON <kbd>O</kbd></button>
+        <button id="measure">MEASURE PIXELS <kbd>M</kbd></button>
+      </div>
+
+      <div class="group">
+        <span class="label">Backdrop</span>
+        <div class="swatches">
+          <button class="swatch" data-bg="#E8E6DF" style="background:#E8E6DF" title="bone"></button>
+          <button class="swatch" data-bg="#F2F0EA" style="background:#F2F0EA" title="bone-hi"></button>
+          <button class="swatch" data-bg="#D5FF00" style="background:#D5FF00" title="acid"></button>
+          <button class="swatch" data-bg="#2345F5" style="background:#2345F5" title="blue"></button>
+          <button class="swatch" data-bg="#101010" style="background:#101010" title="carbon"></button>
+          <button class="swatch" data-bg="#B9BEC5" style="background:#B9BEC5" title="chrome"></button>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="label">Audio — voices</span>
+        <button data-voice="keypress">KEYPRESS <kbd>9</kbd></button>
+        <button data-voice="confirm">CONFIRM</button>
+        <button data-voice="reject">REJECT</button>
+        <button data-voice="motor">MOTOR 1.4s</button>
+        <button data-voice="drop">DROP</button>
+        <button data-voice="door-open">DOOR OPEN</button>
+        <button data-voice="door-close">DOOR CLOSE</button>
+        <button data-voice="printer">PRINTER 1.1s</button>
+        <button data-voice="reveal">REVEAL</button>
+        <button id="sound-toggle">SOUND <span id="sound-state">OFF</span></button>
+      </div>
+    </div>
+
+    <div id="alerts"></div>
+    <div class="readout" id="readout">BOOTING</div>
+
+    <script type="module" src="./stage-dev.ts"></script>
+  </body>
+</html>

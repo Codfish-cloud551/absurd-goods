@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ABSURD GOODS® — DROP PATH / dev</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #e8e6df; overflow: hidden; }
+      #stage { display: block; width: 100vw; height: 100vh; }
+      #diag {
+        position: fixed; left: 0; bottom: 0; margin: 0; padding: 12px 16px;
+        font: 500 11px/1.55 ui-monospace, 'SF Mono', Menlo, monospace;
+        letter-spacing: 0.05em; text-transform: uppercase; color: #101010;
+        background: rgb(232 230 223 / 90%); border-top: 1px solid #101010;
+        white-space: pre; pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <pre id="diag">building…</pre>
+    <script type="module" src="/dev/fall.ts"></script>
+  </body>
+</html>
