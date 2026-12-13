@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Env — never commit keys
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local scratch / verification artefacts (screenshots, screen recordings,
+# acceptance runs, captured frames). These are large and regenerable.
+.shots/
+.tmp/
+tmp/
+tools/_video/
+*.zip
+
+# TypeScript build info
+*.tsbuildinfo
