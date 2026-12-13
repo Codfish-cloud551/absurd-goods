@@ -1,0 +1,108 @@
+/* ══════════════════════════════════════════════════════════════
+   ABSURD GOODS® — DESIGN TOKENS (FROZEN · DO NOT EXTEND CASUALLY)
+   Palette is capped at five brand colours + neutrals derived from
+   them. No hardcoded hex outside this file.
+   ══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── brand (exactly five) ───────────────────────────────── */
+  --bone: #e8e6df;
+  --carbon: #101010;
+  --chrome: #b9bec5;
+  --blue: #2345f5;
+  --acid: #d5ff00;
+
+  /* ── neutrals derived from bone + carbon ────────────────── */
+  --bone-hi: #f2f0ea;
+  --bone-lo: #d9d6cc;
+  --carbon-80: #2a2a2a;
+  --carbon-60: #4a4a4a;
+  --carbon-40: #6d6d6d;
+  --carbon-24: #9a9a9a;
+
+  /* ── roles ──────────────────────────────────────────────── */
+  --paper: var(--bone);
+  --ink: var(--carbon);
+  --ink-mute: var(--carbon-40);
+  --ink-faint: var(--carbon-24);
+  --rule: color-mix(in srgb, var(--carbon) 18%, transparent);
+  --rule-soft: color-mix(in srgb, var(--carbon) 9%, transparent);
+  --accent: var(--blue);
+  --accent-alt: var(--acid);
+
+  /* ── type ───────────────────────────────────────────────── */
+  --font-display: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --t-hero: clamp(2.75rem, 8.4vw, 8.5rem);
+  --t-xl: clamp(1.75rem, 4.2vw, 3.25rem);
+  --t-lg: clamp(1.125rem, 1.9vw, 1.5rem);
+  --t-md: 0.9375rem;
+  --t-sm: 0.8125rem;
+  --t-xs: 0.6875rem;
+  --t-micro: 0.5625rem;
+
+  --lh-tight: 0.9;
+  --lh-snug: 1.15;
+  --lh-body: 1.5;
+
+  --ls-hero: -0.045em;
+  --ls-tight: -0.02em;
+  --ls-normal: 0;
+  --ls-wide: 0.08em;
+  --ls-micro: 0.16em;
+
+  /* ── geometry (brutalist: almost no rounding) ───────────── */
+  --radius-none: 0px;
+  --radius-hair: 1px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 999px;
+
+  /* ── spacing scale ──────────────────────────────────────── */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  /* ── frame ──────────────────────────────────────────────── */
+  --edge: clamp(16px, 2.6vw, 40px);
+  --rail: 56px;
+
+  /* ── shadow: at most one soft layer, ever ───────────────── */
+  --shadow-1: 0 1px 2px rgb(16 16 16 / 6%);
+  --shadow-lift: 0 24px 80px -32px rgb(16 16 16 / 28%);
+
+  /* ── motion ─────────────────────────────────────────────── */
+  --ease-mech: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur-base: 320ms;
+  --dur-slow: 720ms;
+
+  /* ── layers ─────────────────────────────────────────────── */
+  --z-canvas: 0;
+  --z-grain: 5;
+  --z-hud: 20;
+  --z-panel: 40;
+  --z-campaign: 60;
+  --z-modal: 80;
+  --z-boot: 100;
+
+  --density: 1;
+}
+
+/* Reduced-motion compliance: every consumer must honour this. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+  }
+}

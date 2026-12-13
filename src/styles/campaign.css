@@ -1,0 +1,564 @@
+/* ══════════════════════════════════════════════════════════════
+   CAMPAIGN — the post-purchase editorial spread.
+   Owned by: campaign module. Consumes tokens only.
+
+   ARCHITECTURE NOTE
+   The rotating 3D hero is painted by the WebGL canvas *beneath*
+   every DOM node, so this overlay is a FRAME, never a fill: the
+   backdrop is cut into four margin panels that meet the same
+   --camp-t / --camp-b / --camp-l / --camp-r insets the type grid
+   uses. The rectangle they leave empty is the stage window — no
+   DOM node is ever painted over it.
+   ══════════════════════════════════════════════════════════════ */
+
+.campaign {
+  /* ── stage-window insets: the only four numbers that matter ── */
+  --camp-t: clamp(84px, 11vh, 132px);
+  --camp-b: clamp(200px, 26vh, 300px);
+  --camp-l: clamp(190px, 23vw, 330px);
+  --camp-r: clamp(168px, 19vw, 292px);
+  --camp-rail: 64px;
+  --camp-pad: clamp(18px, 2.2vw, 40px);
+  --camp-bd-dur: 720ms;
+
+  /* ── product palette, written from JS per campaign ────────── */
+  --camp-bg: var(--paper);
+  --camp-ink: var(--ink);
+  --camp-accent: var(--accent);
+  --camp-rule: color-mix(in srgb, var(--camp-ink) 22%, transparent);
+  --camp-rule-soft: color-mix(in srgb, var(--camp-ink) 11%, transparent);
+  --camp-ink-mute: color-mix(in srgb, var(--camp-ink) 64%, transparent);
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-campaign);
+  visibility: hidden;
+  pointer-events: none;
+  color: var(--camp-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.campaign.is-open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* base.css kills pointer events on every direct child of #ui. */
+#ui > .campaign.is-open {
+  pointer-events: auto;
+}
+
+/* ── backdrop: four opaque margin panels, transparent centre ─ */
+
+.campaign__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.campaign__bd {
+  position: absolute;
+  background-color: var(--camp-bg);
+  transition: background-color var(--camp-bd-dur) var(--ease-mech);
+  will-change: opacity;
+}
+
+.campaign__bd--top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--camp-t);
+}
+
+.campaign__bd--bottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--camp-b) + var(--camp-rail));
+}
+
+.campaign__bd--left {
+  top: var(--camp-t);
+  bottom: calc(var(--camp-b) + var(--camp-rail));
+  left: 0;
+  width: var(--camp-l);
+}
+
+.campaign__bd--right {
+  top: var(--camp-t);
+  bottom: calc(var(--camp-b) + var(--camp-rail));
+  right: 0;
+  width: var(--camp-r);
+}
+
+/* ── registration marks around the stage window ───────────── */
+
+.campaign__marks {
+  position: absolute;
+  top: var(--camp-t);
+  bottom: calc(var(--camp-b) + var(--camp-rail));
+  left: var(--camp-l);
+  right: var(--camp-r);
+  pointer-events: none;
+}
+
+.campaign__mark {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 0 solid var(--camp-rule);
+}
+
+.campaign__mark--tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.campaign__mark--tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.campaign__mark--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.campaign__mark--br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+/* ── type grid ────────────────────────────────────────────── */
+
+.campaign__grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--camp-l) minmax(0, 1fr) var(--camp-r);
+  grid-template-rows: var(--camp-t) minmax(0, 1fr) var(--camp-b) var(--camp-rail);
+  grid-template-areas:
+    'num  .    meta'
+    '.    .    .'
+    'name name spec'
+    'rail rail rail';
+  pointer-events: none;
+}
+
+.campaign__cell--num {
+  grid-area: num;
+  align-self: start;
+  justify-self: start;
+  padding: var(--camp-pad) 0 0 var(--camp-pad);
+}
+
+.campaign__cell--meta {
+  grid-area: meta;
+  align-self: start;
+  justify-self: end;
+  text-align: right;
+  padding: var(--camp-pad) var(--camp-pad) 0 0;
+}
+
+.campaign__cell--name {
+  grid-area: name;
+  align-self: start;
+  justify-self: start;
+  padding: var(--camp-pad) 0 0 var(--camp-pad);
+  max-width: 100%;
+}
+
+.campaign__cell--spec {
+  grid-area: spec;
+  align-self: start;
+  justify-self: end;
+  width: 100%;
+  padding: var(--camp-pad) var(--camp-pad) 0 0;
+}
+
+/* ── the enormous figure ──────────────────────────────────── */
+
+.campaign__num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 9vw, 9rem);
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  color: var(--camp-ink);
+  margin: 0;
+}
+
+.campaign__brandmark {
+  margin-top: clamp(10px, 1.4vh, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── micro voice ──────────────────────────────────────────── */
+
+.campaign__micro {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  letter-spacing: var(--ls-micro);
+  text-transform: uppercase;
+  color: var(--camp-ink-mute);
+  margin: 0;
+}
+
+.campaign__micro--ink {
+  color: var(--camp-ink);
+}
+
+.campaign__meta-line {
+  margin: 0;
+}
+
+.campaign__price {
+  margin-top: clamp(8px, 1.2vh, 14px);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--camp-ink);
+}
+
+/* ── name + campaign line ─────────────────────────────────── */
+
+.campaign__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 6vw, 5rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--camp-ink);
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.campaign__rule {
+  height: 1px;
+  background: var(--camp-rule);
+  transform-origin: left center;
+  margin: clamp(16px, 2.4vh, 30px) 0 clamp(10px, 1.4vh, 16px);
+  max-width: min(100%, 46ch);
+}
+
+.campaign__tagline {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--camp-ink);
+  margin: 0;
+}
+
+.campaign__desc {
+  font-family: var(--font-body);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  color: var(--camp-ink-mute);
+  margin: clamp(14px, 2vh, 22px) 0 0;
+  max-width: 44ch;
+}
+
+/* ── technical specification — hairline grid ──────────────── */
+
+.campaign__spec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: 5px;
+}
+
+.campaign__spec {
+  margin: 0;
+  border-top: 1px solid var(--camp-rule);
+}
+
+.campaign__spec-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--camp-rule-soft);
+}
+
+.campaign__spec-k,
+.campaign__spec-v {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.campaign__spec-k {
+  color: var(--camp-ink-mute);
+}
+
+.campaign__spec-v {
+  color: var(--camp-ink);
+  overflow-wrap: anywhere;
+}
+
+.campaign__spec-row[data-key='warning'] {
+  border-bottom-color: var(--camp-rule);
+}
+
+/* ── controls: bare micro type, underline on hover ────────── */
+
+.campaign__rail {
+  grid-area: rail;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(12px, 1.8vw, 30px);
+  padding: 0 var(--camp-pad) var(--camp-pad);
+  pointer-events: none;
+}
+
+.campaign__rail > * {
+  pointer-events: auto;
+}
+
+.campaign__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* Two-part labels (PAUSE + ROTATION) must never touch: the separator is
+     layout, not a space character that can collapse. em-based so it scales
+     at the mobile breakpoint, where .campaign__btn-long is display:none and
+     the gap disappears with it. */
+  gap: 0.6em;
+  min-height: 40px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  letter-spacing: var(--ls-micro);
+  text-transform: uppercase;
+  color: var(--camp-ink);
+  background: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-mech);
+}
+
+.campaign__btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 11px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-fast) var(--ease-mech);
+  opacity: 0.75;
+}
+
+.campaign__btn:hover::after,
+.campaign__btn:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.campaign__btn[aria-pressed='true'] {
+  color: var(--camp-accent);
+}
+
+.campaign__btn--tog[aria-pressed='true']::after {
+  background: var(--camp-accent);
+}
+
+/* ── the 007 coda ─────────────────────────────────────────── */
+
+.campaign__coda {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--camp-rail) + var(--camp-pad));
+  transform: translateX(-50%);
+  width: min(90vw, 1020px);
+  display: none;
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  text-align: center;
+  background: none;
+  border: 0;
+  cursor: default;
+}
+
+.campaign.is-coda .campaign__coda {
+  display: block;
+}
+
+.campaign__coda::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 34px;
+  height: 1px;
+  margin-left: -17px;
+  background: var(--camp-rule);
+}
+
+.campaign__coda:focus-visible {
+  outline: none;
+}
+
+.campaign__coda:focus-visible::before {
+  width: 64px;
+  margin-left: -32px;
+  background: var(--camp-accent);
+}
+
+.campaign__coda-line {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.375rem, 3.1vw, 2.75rem);
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--camp-ink);
+}
+
+.campaign__coda-line + .campaign__coda-line {
+  margin-top: clamp(6px, 0.9vh, 14px);
+}
+
+/* ── mobile: one column, window becomes a horizontal band ── */
+
+@media (max-width: 820px) {
+  .campaign {
+    --camp-t: 118px;
+    --camp-b: 244px;
+    --camp-l: 0px;
+    --camp-r: 0px;
+    --camp-rail: 58px;
+    --camp-pad: 18px;
+  }
+
+  .campaign__bd--left,
+  .campaign__bd--right,
+  .campaign__mark {
+    display: none;
+  }
+
+  .campaign__grid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'num  meta'
+      '.    .'
+      'name name'
+      'rail rail';
+  }
+
+  .campaign__cell--num {
+    padding-right: var(--camp-pad);
+  }
+
+  .campaign__num {
+    font-size: clamp(2.625rem, 13vw, 4.5rem);
+  }
+
+  .campaign__cell--meta {
+    align-self: start;
+  }
+
+  .campaign__brandmark {
+    margin-top: 8px;
+  }
+
+  /* name and spec share the bottom band, pinned to its two ends */
+  .campaign__cell--name {
+    grid-area: 3 / 1 / 4 / 3;
+    align-self: start;
+    padding-right: var(--camp-pad);
+  }
+
+  .campaign__cell--spec {
+    grid-area: 3 / 1 / 4 / 3;
+    align-self: end;
+    padding-right: var(--camp-pad);
+  }
+
+  .campaign__name {
+    font-size: clamp(1.75rem, 8.4vw, 3rem);
+  }
+
+  .campaign__rule {
+    margin: 10px 0 8px;
+  }
+
+  .campaign__tagline {
+    font-size: var(--t-micro);
+    letter-spacing: 0.2em;
+  }
+
+  .campaign__desc {
+    display: none;
+  }
+
+  /* spec collapses to two lines */
+  .campaign__spec-head,
+  .campaign__spec-row[data-key='batch'],
+  .campaign__spec-row[data-key='origin'],
+  .campaign__spec-row[data-key='weight'] {
+    display: none;
+  }
+
+  .campaign__spec-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+    padding: 3px 0;
+  }
+
+  .campaign__rail {
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 14px;
+  }
+
+  .campaign__btn {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .campaign__btn--tog .campaign__btn-long {
+    display: none;
+  }
+
+  .campaign__coda {
+    bottom: calc(var(--camp-rail) + 6px);
+    padding: 12px 8px 18px;
+  }
+}
+
+/* ── reduced motion: no stagger, no slide ─────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .campaign {
+    --camp-bd-dur: 1ms;
+  }
+
+  .campaign__btn,
+  .campaign__btn::after {
+    transition-duration: 1ms;
+  }
+}
